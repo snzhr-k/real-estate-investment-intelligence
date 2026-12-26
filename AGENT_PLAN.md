@@ -1,8 +1,8 @@
 # ENGINEERING EXECUTION PLAN
-## Regional Real Estate Investment Intelligence
+## European Real Estate Market Intelligence & Investment Decision Support
 
 **Document type:** Technical specification and implementation roadmap  
-**Project stage:** Initial development  
+**Project stage:** Phase 3.3 complete and accepted for next-stage planning; Phase 4.1 is next and awaits explicit approval
 **Primary user:** Investment analyst  
 **Development approach:** Incremental, data-first, modular monolith
 
@@ -12,16 +12,18 @@
 
 ## 1.1. Product objective
 
-Develop a software prototype that helps investment analysts evaluate and compare European regional real estate markets using:
+The long-term product vision is a software system that helps investment analysts evaluate and compare European real estate markets using:
 
 - Historical housing-market data.
 - Economic and demographic indicators.
 - Machine-learning-based rental-market forecasts.
 - Market risk indicators.
 - Economic scenario analysis.
-- Transparent regional market comparisons.
+- Transparent market comparisons at compatible geographic levels.
 
-The system should convert publicly available economic and housing data into useful analytical information for investment decision-making.
+The current research prototype is narrower: national-level quarterly analysis of Austria, Czechia, Germany, Hungary and Poland, using Eurostat HICP actual rents as a proxy for paid-rent inflation and four-quarter rental-index growth as the prediction target. It tests predictive value; it does not explain causal effects.
+
+Possible future extensions include regional analysis, additional indicators, scenario analysis, property-level inputs and a user interface, each subject to separate data feasibility and approval. The long-term investment decision-support vision remains in scope as a direction, not as a claim about what the current prototype can measure.
 
 ## 1.2. Core problem
 
@@ -38,83 +40,77 @@ Rental prices and housing-market conditions are influenced by interconnected fac
 - Housing prices.
 - Construction and housing supply.
 
-The system should investigate whether these indicators improve rental-market forecasting and whether the resulting forecasts can support more informed regional market comparisons.
+This list describes the broader motivation, not the approved feature set. The current experiment is limited to the predictors in Section 3.3.
+
+The central research question is:
+
+> Do housing-market and macroeconomic indicators improve four-quarter rental-price growth forecasts compared with models relying only on historical rental dynamics?
+
+The study evaluates predictive relationships. It does not interpret model coefficients or feature importance as causal explanations.
 
 ## 1.3. Initial project scope
 
-The first version must focus on regional or national market analysis.
+The approved research scope is national, quarterly analysis for AT, CZ, DE, HU and PL. The rent measure is the Eurostat HICP actual-rent index, used as a proxy for paid-rent inflation, not as a market asking-rent series.
 
-It must NOT attempt to:
+The current prototype is not:
 
-- Predict the rental price of an individual apartment.
-- Recommend prices for individual buildings.
-- Reproduce commercial platforms such as Oxford Economics or BONARD.
-- Calculate actual net investment returns without sufficient property-level financial data.
-- Build a production-grade investment portfolio management system.
+- An individual-property rent prediction system.
+- An asking-rent forecast.
+- A direct investment-return prediction system.
+
+The wider vision may eventually support transparent investment decision-making, but current outputs must remain national market indicators and evaluated paid-rent growth forecasts. Property-level valuation and portfolio optimization require separate data and research designs.
 
 Portfolio optimization is a possible future extension, not an MVP requirement.
 
 ---
 
-# 2. Core functional requirements
+# 2. Core functional requirements and long-term vision
 
 The system will eventually contain five functional modules.
 
 | Module | Responsibility | Priority |
 |---|---|---|
-| Data Integration | Collect, validate and combine statistical data | Mandatory |
-| Market Intelligence | Analyze historical regional market conditions | Mandatory |
-| Forecasting Engine | Predict future rental-market changes | Mandatory |
-| Risk & Scenario Analysis | Evaluate market instability and alternative scenarios | Mandatory |
-| Investment Decision Support | Compare regional markets and provide transparent analytical indicators | Mandatory |
+| Data Integration | Collect, validate and combine statistical data | Current foundation and Phase 3.3 availability ledger completed |
+| Market Intelligence | Analyze compatible national or regional market conditions | Long-term |
+| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Conditional on Phase 4.1 review and approval |
+| Risk & Scenario Analysis | Evaluate market instability and alternative scenarios | Future, conditional |
+| Investment Decision Support | Compare markets and provide transparent analytical indicators | Long-term |
 
 Portfolio optimization, property-level valuation and dynamic rental pricing are deferred extensions.
 
 ## 2.1. Expected user workflow
 
-1. The analyst selects a country or regional market.
-2. The system displays historical rental and housing indicators.
-3. The forecasting engine generates a future rental-market forecast.
+1. The analyst selects a supported national market.
+2. The system displays historical paid-rent, housing-price and macroeconomic indicators.
+3. After research validation and approval, the forecasting engine evaluates four-quarter rental-index growth forecasts.
 4. The system identifies indicators that contribute to the model's predictions.
 5. The risk module evaluates historical volatility and forecast uncertainty.
-6. The analyst compares regions and explores alternative economic scenarios.
-7. The system presents analytical results and a transparent market comparison.
+6. In possible future extensions, the analyst may compare compatible regions and explore documented scenarios.
+7. The long-term product may present transparent market comparisons while communicating uncertainty and limitations.
 
 ---
 
-# 3. Initial research and data assumptions
+# 3. Approved research definition
 
-These assumptions must be verified before implementing the forecasting engine.
+This definition is fixed for the current research experiment. Changes require an explicit research decision.
 
 ## 3.1. Geographic scope
 
-Initial preference: European countries.
+Countries: Austria (AT), Czechia (CZ), Germany (DE), Hungary (HU) and Poland (PL). Geography: national only. Frequency: quarterly.
 
-The first data feasibility experiment should investigate a small sample of approximately 3–5 countries.
-
-Potential candidates:
-
-- Hungary
-- Austria
-- Germany
-- Czechia
-- Poland
-
-These are candidate markets, not a final selection. The agent must determine which countries have compatible and sufficiently complete data.
-
-A regional extension using NUTS 2 or NUTS 3 geography may be investigated separately.
+A regional extension using NUTS geography is a possible future study and must not be mixed into this panel.
 
 **Important:** Do not mix country-level and regional-level observations in the same model without explicitly accounting for their different geographical definitions.
 
-## 3.2. Candidate data sources
+## 3.2. Approved current data sources
 
 | Source | Intended use |
 |---|---|
-| Eurostat | GDP, inflation, employment, unemployment, population and regional statistics |
-| OECD | Housing prices, rental prices and international housing indicators |
-| KSH | More detailed Hungarian housing and rental statistics |
-| ECB | Interest rates and financial conditions |
-| MNB | Hungarian financial and housing-market indicators |
+| Eurostat `prc_hicp_minr` | `freq=M`, `unit=I25`, `coicop18=CP0411`; HICP ECOICOP v2 main-residence actual rents, monthly index aggregated to quarterly arithmetic means |
+| Eurostat `prc_hpi_q` | `freq=Q`, `unit=I25_Q`, `purchase=TOTAL`; national quarterly total HPI |
+| Eurostat `namq_10_gdp` | `freq=Q`, `na_item=B1GQ`, `unit=CLV_PCH_SM`, `s_adj=SCA`; national real GDP y/y growth |
+
+OECD, KSH, ECB and MNB remain possible future or validation sources, not approved replacements for the Phase 2 selectors.
 
 Official documentation:
 
@@ -128,64 +124,28 @@ Manual downloads are acceptable for the initial feasibility prototype.
 
 Do not scrape restricted websites or rely on unverified third-party datasets.
 
-## 3.3. Candidate variables
+## 3.3. Approved candidate predictors
 
 ### Housing indicators
 
 | Variable | Meaning |
 |---|---|
-| `rent_index` | Rental price index |
-| `house_price_index` | Residential property price index |
-| `housing_transactions` | Number of housing transactions, where available |
-| `construction_activity` | Building permits or construction activity |
-| `housing_stock` | Available housing stock, where available |
+| Trailing paid-rent growth | Historical four-quarter log growth of quarterly mean HICP actual-rent indices |
+| Trailing HPI growth | Historical four-quarter log growth of the selected national HPI index |
 
 ### Economic indicators
 
 | Variable | Meaning |
 |---|---|
-| `gdp_growth` | GDP growth |
-| `inflation` | Consumer price inflation |
-| `wage_growth` | Wage growth |
-| `unemployment_rate` | Unemployment rate |
-| `employment_rate` | Employment rate |
-| `interest_rate` | Relevant interest-rate indicator |
+| `gdp_growth` | Selected Eurostat real GDP y/y growth (`B1GQ`, `CLV_PCH_SM`, `SCA`) |
 
-### Demographic indicators
-
-| Variable | Meaning |
-|---|---|
-| `population_growth` | Population growth |
-| `migration` | Net migration, where available |
-| `population_density` | Population density |
-
-This is a candidate feature list, not a requirement to collect every variable.
-
-Select features based on source availability, economic relevance, compatible geography and frequency.
+These are candidate predictive features, not causal drivers. Additional variables are outside the approved initial experiment unless separately reviewed.
 
 ---
 
-# 4. Key research decision: forecasting target
+# 4. Fixed forecasting target
 
-The initial forecasting task should predict future rental-price growth rather than the absolute monthly rent of an individual apartment.
-
-Proposed target:
-
-**Future rental price index growth.**
-
-For quarterly data, a possible four-quarter forecasting target is:
-
-`target_rent_growth_4q = 100 * (ln(rent_index[t+4]) - ln(rent_index[t]))`
-
-For annual data, a possible one-year forecasting target is:
-
-`target_rent_growth_1y = 100 * (ln(rent_index[t+1]) - ln(rent_index[t]))`
-
-The final target definition depends on the frequency and availability of the selected rental-price series.
-
-Do not mix different types of rental indicators without checking their statistical definitions. For example, a consumer price index for actual rents and an advertised market rent index may represent different concepts.
-
-The final choice must be documented in `docs/data_dictionary.md`.
+For country `i` and quarter `q`, `R[i,q]` is the arithmetic mean of the three monthly observations from the approved HICP actual-rent selector. The fixed prediction target is `100 * ln(R[i,t+4] / R[i,t])`. There is no alternative annual target in this approved experiment. HICP actual-rent inflation is a paid-rent proxy; it is not asking-rent growth, an individual property rent, or investment return. See `docs/data_dictionary.md` for the verified definition and limitations.
 
 ---
 
@@ -371,15 +331,13 @@ Important rules:
 4. Lags and rolling statistics must be calculated without future information.
 5. Every transformation must be reproducible.
 
-For a conservative initial experiment, candidate economic features should be lagged by one reporting period. Exact reporting lags should be investigated and documented.
-
-Eurostat currently provides access to the latest dataset versions without a historical version archive in its standard database. Record extraction timestamps and document this limitation when interpreting historical backtests.
+Phase 3.1 found that complete synchronized historical vintages are unavailable. The accepted fallback is delay-adjusted pseudo-real-time evaluation: +110 calendar days after quarter-end as primary and +45 days as sensitivity, with country/source availability assumptions documented and latest-revised values explicitly identified. Training labels require maturity checks; country-quarter splits and an overlap purge are required. Follow `docs/backtesting_protocol.md`; do not claim first-release or genuine real-time backtesting.
 
 ---
 
 # 8. Machine Learning architecture
 
-## 8.1. Initial models
+## 8.1. Approved initial model comparison (conditional on Phase 4 gates)
 
 Do not start with sophisticated models.
 
@@ -387,59 +345,39 @@ Implement them in this order:
 
 | Model | Purpose |
 |---|---|
-| Naive / persistence baseline | Establish a minimum forecasting benchmark |
-| Linear Regression or Ridge | Interpretable statistical baseline |
-| Random Forest Regressor | Model nonlinear feature relationships |
-| HistGradientBoostingRegressor | Compare a boosting-based model |
+| Rent-growth persistence baseline | Predict the target using the latest eligible trailing four-quarter rent growth |
+| Ridge Regression | Regularized linear baseline using the approved candidate predictors |
+| One fixed shallow Random Forest | Exploratory nonlinear comparison in Phase 4.3 only |
 
-Do not add XGBoost, deep learning or neural networks unless the dataset size and research question justify them.
+Do not add Gradient Boosting, deep learning, ensembles or broad hyperparameter searches to the initial experiment.
 
 ## 8.2. Main experiment
 
 The core scientific experiment is:
 
-**Experiment A — Historical market information only**
+**Experiment A — Historical rental dynamics only**
 
-Use the historical rental-price index and its lagged changes.
+Use the trailing four-quarter rental-index growth predictor.
 
-**Experiment B — Historical market information plus economic indicators**
+**Experiment B — Historical rental dynamics plus housing and macroeconomic indicators**
 
-Add economic, demographic and housing-market features.
+Add the selected HPI growth and GDP growth predictors.
 
 Compare both experiments using the same temporal evaluation procedure.
 
-Research question:
-
-Do economic and demographic indicators improve future rental-price forecasting compared with using rental-market history alone?
+Research question: “Do housing-market and macroeconomic indicators improve four-quarter rental-price growth forecasts compared with models relying only on historical rental dynamics?” Predictive performance comparisons are not causal explanations.
 
 ## 8.3. Model evaluation
 
-Use:
-
-- MAE.
-- RMSE.
-- Forecast direction accuracy, as a supplementary measure.
-- Improvement relative to the baseline.
-
-Use chronological validation.
-
-For panel datasets, split observations by unique time periods so that every geographical unit from the test period is excluded from training.
-
-Do not blindly apply a random train/test split.
-
-Scikit-learn's TimeSeriesSplit documentation explains why chronological validation is necessary and notes its equally spaced sample assumption:
-
-https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html
-
-For our panel structure, implement a suitable date-based splitter if necessary.
+Use expanding-window chronological evaluation with quarter-grouped splits across all five countries, label-maturity checks, and a strict target-window overlap purge. The primary candidate cutoff is +110 days; +45 days is a sensitivity. Report MAE and RMSE pooled and by country on paired cutoff origins. Follow the accepted protocol in `docs/backtesting_protocol.md`. Do not randomly split panel rows.
 
 ---
 
-# 9. Risk analysis
+# 9. Risk analysis (future extension)
 
-Risk analysis must initially focus on regional market risk proxies rather than property-level investment risk.
+Only consider risk analysis after forecast evaluation is reviewed. Initial measures would be national-market instability proxies, not property-level investment risk.
 
-Implement:
+Possible later work:
 
 ### 9.1. Historical market instability
 
@@ -465,9 +403,11 @@ Thresholds must be calculated from documented data or explicitly configured. Do 
 
 ---
 
-# 10. Scenario analysis
+# 10. Scenario analysis (future extension)
 
 Scenario analysis should be implemented after the forecasting model has been validated.
+
+Any scenario variables beyond the approved HPI and GDP predictors are future candidates only and require separate approval; this section does not expand the current predictor set.
 
 Initial scenarios may include:
 
@@ -490,9 +430,9 @@ The first version should use simple, documented scenarios within historically pl
 
 ---
 
-# 11. Decision-support module
+# 11. Decision-support module (long-term vision)
 
-The initial version should compare regional markets using transparent indicators.
+The long-term product may compare markets using transparent indicators. The current national research prototype does not implement a recommendation or investment ranking.
 
 Potential comparison criteria:
 
@@ -530,7 +470,7 @@ real-estate-investment-intelligence/
 ├── data/
 │   ├── raw/
 │   ├── processed/
-│   ├── analytical/
+│   ├── analytical/  # local/ignored analytical files, including Phase 3.3 ledger
 │   └── outputs/
 │
 ├── docs/
@@ -538,10 +478,13 @@ real-estate-investment-intelligence/
 │   ├── architecture.md
 │   ├── data_dictionary.md
 │   ├── data_feasibility_report.md
+│   ├── historical_vintage_audit.md
+│   ├── backtesting_protocol.md
+│   ├── availability_ledger_report.md
 │   └── decisions.md
 │
 ├── notebooks/
-│   └── 01_initial_data_exploration.ipynb
+│   └── 02_panel_eda.ipynb
 │
 ├── src/
 │   └── reii/
@@ -551,7 +494,8 @@ real-estate-investment-intelligence/
 │       │   ├── catalog.py
 │       │   ├── download.py
 │       │   ├── validation.py
-│       │   └── processing.py
+│       │   ├── processing.py
+│       │   └── availability.py  # Phase 3.3 ledger builder
 │       │
 │       ├── features/
 │       │   └── engineering.py
@@ -583,7 +527,20 @@ Not every directory needs to contain code immediately. Create modules only when 
 
 # 13. Development roadmap
 
-## Phase 0 — Project initialization
+## Progress to date
+
+- **Phase 0 — Project foundation:** completed.
+- **Phase 1 — Data feasibility:** completed; see `docs/data_feasibility_report.md`.
+- **Phase 1.1 — Regional data verification:** completed; national scope retained; see `docs/data_feasibility_report.md`.
+- **Phase 2 — Dataset engineering:** completed; see `docs/data_build_report.md` and `docs/data_dictionary.md`.
+- **Phase 3 — EDA and forecast design:** completed; see `docs/eda_report.md`.
+- **Phase 3.1 — Historical data vintage and timing audit:** completed; see `docs/historical_vintage_audit.md` and `docs/temporal_availability_audit.md`.
+- **Phase 3.2 — Backtesting protocol design:** completed and accepted; see `docs/backtesting_protocol.md`.
+- **Phase 3.3 — Historical availability ledger:** completed and accepted for next-stage planning; see `docs/availability_ledger_report.md` and `docs/temporal_availability_audit.md`.
+
+The next pending task is Phase 4.1, subject to explicit approval. This list records status; detailed findings remain in the linked reports.
+
+## Phase 0 — Project initialization (completed)
 
 **Goal:** Establish a clean and reproducible development environment.
 
@@ -613,115 +570,123 @@ Acceptance criteria:
 - Tests execute successfully.
 - No unnecessary frameworks are introduced.
 
-## Phase 1 — Data feasibility investigation
+## Phase 1 — Data feasibility investigation (completed)
 
-**Goal:** Determine whether the planned research can be supported by public data.
+**Outcome:** public data supported a five-country national quarterly paid-rent inflation pilot. The accepted sources and limitations are documented in `docs/data_feasibility_report.md` and `docs/data_dictionary.md`.
 
-Tasks:
+## Phase 1.1 — Regional data verification (completed)
 
-1. Inspect OECD housing and rental indicators.
-2. Inspect relevant Eurostat datasets.
-3. Identify available KSH datasets.
-4. Identify relevant ECB indicators.
-5. Check the geography of every dataset.
-6. Check the time coverage and frequency.
-7. Check variable definitions and units.
-8. Identify missing observations and methodological differences.
-9. Prepare the initial data dictionary.
-10. Recommend the most feasible geographical and temporal scope.
+**Outcome:** national scope retained. The selected regional tables did not establish a matched five-country rent and HPI panel. See `docs/data_feasibility_report.md`.
 
-Deliverable:
+## Phase 2 — National pilot dataset engineering (completed)
 
-`docs/data_feasibility_report.md`
+**Outcome:** immutable raw snapshots and reproducible processed/analytical pilot files were built and validated. Dataset coverage, transformations and limits are in `docs/data_build_report.md`; the exact schema and selectors are in `docs/data_dictionary.md`. Data files are local/ignored and are not changed by this roadmap update.
 
-The report must include:
+## Phase 3 — Exploratory data analysis and forecast design (completed)
 
-| Indicator | Dataset ID | Geography | Frequency | Time range | Source |
-|---|---|---|---|---|---|
+**Outcome:** national-panel EDA and forecast-design review were completed. The target and country scope were retained; no model was trained. See `docs/eda_report.md`, `docs/data_build_report.md`, and `docs/data_dictionary.md`.
 
-Acceptance criteria:
+## Phase 3.1 — Historical data vintage and timing audit (completed)
 
-- Every proposed variable has a verifiable source.
-- Dataset IDs and definitions are documented.
-- Geographical and temporal compatibility is assessed.
-- The proposed target can actually be constructed.
-- The report identifies unresolved data limitations.
+**Outcome:** complete synchronized historical vintages are unavailable. The project must not claim real-time or first-release backtesting. See `docs/historical_vintage_audit.md` and `docs/temporal_availability_audit.md`.
 
-**Do not begin full ML development before this phase is approved.**
+## Phase 3.2 — Backtesting protocol design (completed and accepted)
 
-## Phase 2 — First dataset prototype
+**Outcome:** accepted delay-adjusted pseudo-real-time design, +110-day primary candidate and +45-day sensitivity, with maturity, quarter grouping and overlap purge. See `docs/backtesting_protocol.md`.
 
-**Goal:** Build the smallest useful real dataset.
+## Phase 3.3 — Historical availability ledger (completed and accepted for next-stage planning)
+
+**Outcome:** the ledger contains 1,650 source observations: 990 monthly HICP rent, 330 quarterly HPI and 330 quarterly selected Eurostat GDP observations. Zero observation-level historical publication dates were verified; availability dates are based on approved delay assumptions, not reconstructed first-release vintages. Source values are latest revised, so revision leakage remains. Older ECOICOP v2 HICP back-series have a retrospective classification limitation.
+
+The base delay-adjusted pseudo-real-time sample has 285 shared structural origin rows and 165 common paired test rows across 33 quarters. The +110-day full structural universe has 290 rows, including five outside the paired comparison. Provisional-flag exclusion leaves 151 paired test rows clean under both policies. The strict overlap purge leaves 20 distinct training quarters at the first paired test origin. Under the strict next-day interpretation, HICP month-end +45 makes the current-quarter rent denominator unavailable at the +45 cutoff. These findings are assumptions-based sample counts, not proof of genuine historical availability or model performance. See `docs/availability_ledger_report.md`, `docs/backtesting_protocol.md`, `docs/temporal_availability_audit.md`, and `docs/decisions.md`.
+
+## Phase 4 — Forecasting experiment (controlled, conditional)
+
+Phase 4 is divided into three review gates. Do not begin a later subphase until the previous subphase's deliverables have been reviewed and accepted. The Phase 3.2 protocol remains the authoritative technical specification; the roadmap below sets implementation boundaries and acceptance criteria.
+
+### Phase 4.1 — Backtesting infrastructure (next pending; approval required)
+
+**Goal:** implement and validate temporal evaluation infrastructure without training forecasting models or calculating model performance.
 
 Tasks:
 
-1. Select a small group of compatible geographical units.
-2. Download the rental-price indicator.
-3. Download one or two economic indicators.
-4. Store raw files.
-5. Build standardized processed datasets.
-6. Merge them by geography and time.
-7. Validate the resulting dataset.
-8. Document missingness and transformations.
+1. Inspect the analytical panel, candidate targets, Phase 3.3 availability ledger and metadata before implementation.
+2. Implement the approved feature construction: trailing four-quarter rent growth, trailing four-quarter HPI growth using the latest eligible observation, and the exact selected Eurostat GDP year-on-year growth series.
+3. Implement the +110-day primary cutoff and +45-day sensitivity, using source-specific ledger availability and only the approved delay assumptions.
+4. Require all three monthly observations for each quarterly rent mean used in a feature or target endpoint.
+5. Implement target maturity for both target endpoint quarters using all six monthly observations and the approved availability evidence/assumptions.
+6. Implement quarter-grouped expanding-window chronological splits, keeping all five countries in each quarter together.
+7. Apply the strict target-window overlap purge and enforce at least 20 distinct mature training quarters.
+8. Generate paired +45/+110 samples from the shared structural origins; keep the +110-only structural origins separate.
+9. Produce transparent diagnostics for missing features, immature labels, excluded rows and train/test sample sizes.
+10. Ensure preprocessing interfaces support fitting transformations, including feature scaling, on training data only in the later model phase.
 
-Deliverable:
+Restrictions:
 
-`data/analytical/pilot_dataset.parquet`
-
-Acceptance criteria:
-
-- The dataset contains real observations from documented sources.
-- Geography and period identifiers are valid.
-- Missing values are reported.
-- Dataset creation is reproducible.
-
-## Phase 3 — Exploratory data analysis
-
-**Goal:** Understand the structure of the dataset before modelling.
-
-Tasks:
-
-1. Analyze the rental-price index over time.
-2. Calculate rental-price growth.
-3. Compare regions.
-4. Examine correlations.
-5. Inspect lagged relationships.
-6. Investigate missingness and outliers.
-7. Review candidate economic hypotheses.
+- Do not train models or calculate/report model performance.
+- Do not add predictors, change the target, countries, source selectors or cutoff assumptions.
+- Do not randomly split country-quarter rows or impute unavailable observations.
 
 Deliverables:
 
-- Initial EDA notebook.
-- EDA report.
-- Final preliminary feature list.
+- Reproducible feature-construction and temporal sample-generation infrastructure.
+- Automated tests for temporal availability, target maturity, quarter grouping and overlap purge.
+- A report documenting generated sample structure and validation results against Phase 3.2 and Phase 3.3.
 
-## Phase 4 — Baseline forecasting and ML
+**Acceptance gate:** all temporal and sample-generation tests pass, and generated samples agree with the accepted protocol and ledger findings. Stop for review before model training. Phase 4.1 itself requires explicit approval before work begins.
 
-**Goal:** Establish and evaluate forecasting capability.
+### Phase 4.2 — Persistence baseline and Ridge Regression (conditional on Phase 4.1 review)
 
-Tasks:
+**Goal:** run the first approved predictive comparison only after Phase 4.1 infrastructure has been reviewed and accepted.
 
-1. Define the forecasting horizon.
-2. Build lagged features.
-3. Create chronological train/test splits.
-4. Implement a naive baseline.
-5. Implement Linear Regression or Ridge.
-6. Implement Random Forest.
-7. Implement Gradient Boosting.
-8. Compare experiments A and B.
-9. Evaluate the results.
-10. Document model limitations.
+Models and experiments:
+
+- Persistence baseline using the latest eligible trailing four-quarter rent growth.
+- Ridge Regression.
+- Experiment A: historical rent dynamics only.
+- Experiment B: historical rent dynamics plus HPI and GDP.
+
+Requirements:
+
+1. Use the exact splits produced by Phase 4.1 and identical paired test observations for feature-set comparisons.
+2. Fit standardization on training data only.
+3. Tune Ridge alpha only inside the approved inner chronological validation using `{0.1, 1, 10}`. If that validation is unsupported by the available data, use the protocol's fallback alpha `1` and report it.
+4. Never use outer test data for tuning or model selection.
+5. Preserve +110-day primary and +45-day sensitivity comparisons.
+6. Report pooled and country-level MAE and RMSE; disclose target overlap, assumed availability and latest-revision leakage.
+7. Do not add other model families in this subphase.
 
 Deliverables:
 
-- Reproducible training pipeline.
-- Evaluation results.
-- Saved model artifact.
-- Forecast comparison.
+- Reproducible persistence and Ridge training/evaluation pipeline.
+- Evaluation outputs and an initial comparison report.
 
-## Phase 5 — Risk and scenario modules
+**Acceptance gate:** review results and implementation before proceeding to Phase 4.3.
 
-**Goal:** Extend validated forecasts into market analysis.
+### Phase 4.3 — Robustness and exploratory model (conditional on Phase 4.2 review)
+
+**Goal:** evaluate robustness of the initial results and, only if justified by sample support and implementation quality, conduct one limited nonlinear comparison.
+
+Tasks:
+
+1. Compare +45 and +110 results on identical paired origins; report the +110 full structural universe separately.
+2. Evaluate provisional-flag exclusion sensitivity.
+3. Evaluate the approved HICP 30/45-day and HPI/GDP 110/120-day delay sensitivities, including the strict next-day interpretation when a monthly availability date falls on the +45 cutoff.
+4. Report country-specific and chronological-period results.
+5. Analyze forecast errors and dependence caused by overlapping four-quarter targets; use quarter-block summaries rather than naïve independent-row standard errors.
+6. Optionally implement one fixed shallow Random Forest (`max_depth=2`, `min_samples_leaf=5`, fixed seed), exploratory only and without broad hyperparameter tuning. It must not replace persistence or Ridge.
+
+Deliverables:
+
+- Robustness report.
+- Country and temporal error analysis.
+- Optional shallow Random Forest comparison, only if justified.
+
+**Acceptance gate:** review the full experiment before Phase 5 risk and scenario analysis.
+
+## Phase 5 — Risk and scenario modules (future, conditional)
+
+**Goal:** Extend validated national forecasts into market analysis only after Phase 4.3 review and approval. Regional comparisons and new indicators require separate feasibility and scope review.
 
 Tasks:
 
@@ -729,26 +694,26 @@ Tasks:
 2. Analyze downside periods.
 3. Quantify forecast uncertainty where possible.
 4. Implement initial economic scenarios.
-5. Compare regional market responses.
+5. Compare national country responses, or regional responses only after separate approval.
 6. Document limitations of scenario interpretation.
 
 Deliverable:
 
 Working analytical risk and scenario modules.
 
-## Phase 6 — Decision-support interface
+## Phase 6 — Decision-support interface (future, conditional)
 
-**Goal:** Build the first user-facing prototype.
+**Goal:** Build a user-facing investment decision-support prototype only after the data, evaluation, and risk work is validated and separately approved. The current research prototype is not a dashboard.
 
 Tasks:
 
-1. Create regional market selection.
+1. Create selection for supported national markets (regional selection only after separate approval).
 2. Display historical indicators.
 3. Display model forecasts.
 4. Display model diagnostics and explanatory indicators.
 5. Display market instability metrics.
 6. Add scenario selection.
-7. Add regional comparisons.
+7. Add market comparisons only where definitions and geographies are comparable.
 8. Document the scoring methodology if a ranking is implemented.
 
 Technology: Streamlit.
@@ -809,89 +774,29 @@ At the end of every phase, provide:
 - Remaining tasks.
 - Whether the phase acceptance criteria have been satisfied.
 
-If data feasibility fails, do not fabricate a solution. Present the problem and recommend alternatives such as changing geographical scope, frequency or target definition.
+If data feasibility fails, do not fabricate a solution. Present the problem and possible alternatives, but do not change the fixed geography, frequency, target, or selectors without explicit research approval.
 
 ---
 
-# 15. FIRST EXECUTION TASK — START HERE
+# 15. Current execution gate
 
-The AI engineering agent must execute only Phase 0 and prepare the work required for Phase 1.
+Phases 0 through 3.3 are complete; Phase 3.3 is accepted for next-stage planning. Phase 4.1, backtesting infrastructure, is the next pending task and requires explicit approval before implementation. Phase 4.2 depends on Phase 4.1 review and acceptance; Phase 4.3 depends on Phase 4.2 review and acceptance. Phase 5 remains conditional on review of Phase 4.3, Phase 6 remains a future conditional stage, and Phase 7 remains final validation and thesis documentation.
 
-Do not build ML models or dashboards.
-
-### Task 0.1 — Environment inspection
-
-- Inspect the available Python environment.
-- Check Git availability.
-- Identify the existing working directory.
-- Report the environment before changing it.
-
-### Task 0.2 — Repository initialization
-
-Create the repository structure defined in Section 12.
-
-Configure:
-
-- Python package.
-- `pyproject.toml`.
-- Dependencies.
-- `.gitignore`.
-- README.
-- Basic test setup.
-
-### Task 0.3 — Initial documentation
-
-Create:
-
-- `docs/project_scope.md`
-- `docs/architecture.md`
-- `docs/decisions.md`
-
-Record the initial architectural choices and deferred functionality.
-
-### Task 0.4 — Data investigation preparation
-
-Create:
-
-- `configs/sources.yaml`
-- `docs/data_feasibility_report.md`
-- `docs/data_dictionary.md`
-
-These files may initially contain documented templates, not invented data.
-
-Prepare the methodology for reviewing official Eurostat, OECD, KSH and ECB datasets.
-
-### Task 0.5 — Verify the project
-
-Run the installation and test commands.
-
-Confirm that the empty application package can be imported and that the smoke test passes.
-
-### Final report
-
-Return a concise implementation report with:
-
-1. Environment details.
-2. Repository structure.
-3. Dependencies selected.
-4. Architectural decisions.
-5. Test results.
-6. Initial data feasibility investigation plan.
-7. Outstanding questions or blockers.
-
-**STOP after Phase 0. Do not continue to downloading and merging the full datasets until the project foundation has been reviewed.**
+Do not begin Phase 4.1 until it is explicitly approved. During Phase 4.1, implement and validate infrastructure only: do not train models or calculate model performance. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; all later results must disclose assumed availability, latest-revision leakage and the ECOICOP v2 historical-classification limitation.
 
 ---
 
 # 16. Definition of success
 
-The project is successful if it delivers a reproducible system that:
+The current research prototype succeeds if it delivers a reproducible and honest evaluation of whether selected HPI and GDP predictors improve four-quarter paid-rent inflation proxy forecasts over historical rent dynamics. It must communicate that the target is not asking rent, an individual property rent or investment return, and that evaluation is delay-adjusted pseudo-real-time rather than a genuine vintage backtest.
 
-- Integrates authentic regional housing and economic data.
-- Produces statistically evaluated future rental-market forecasts.
+The long-term product vision is a system that:
+
+- Integrates compatible official housing and economic data.
+- Produces statistically evaluated market forecasts.
 - Demonstrates whether economic indicators improve forecasting.
 - Provides meaningful market instability and scenario analysis.
-- Helps an investment analyst compare regional market conditions.
+- Helps an investment analyst compare markets and make better-informed decisions.
 - Clearly communicates uncertainty and limitations.
 
 The priority is not the number of algorithms, dashboard features or technologies.
