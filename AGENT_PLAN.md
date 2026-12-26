@@ -2,7 +2,7 @@
 ## European Real Estate Market Intelligence & Investment Decision Support
 
 **Document type:** Technical specification and implementation roadmap  
-**Project stage:** Phase 3.3 complete and accepted for next-stage planning; Phase 4.1 is next and awaits explicit approval
+**Project stage:** Phase 4.2 implementation and evaluation complete; awaiting review
 **Primary user:** Investment analyst  
 **Development approach:** Incremental, data-first, modular monolith
 
@@ -72,7 +72,7 @@ The system will eventually contain five functional modules.
 |---|---|---|
 | Data Integration | Collect, validate and combine statistical data | Current foundation and Phase 3.3 availability ledger completed |
 | Market Intelligence | Analyze compatible national or regional market conditions | Long-term |
-| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Conditional on Phase 4.1 review and approval |
+| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Phase 4.1 accepted; Phase 4.2 complete and awaiting review |
 | Risk & Scenario Analysis | Evaluate market instability and alternative scenarios | Future, conditional |
 | Investment Decision Support | Compare markets and provide transparent analytical indicators | Long-term |
 
@@ -537,8 +537,10 @@ Not every directory needs to contain code immediately. Create modules only when 
 - **Phase 3.1 — Historical data vintage and timing audit:** completed; see `docs/historical_vintage_audit.md` and `docs/temporal_availability_audit.md`.
 - **Phase 3.2 — Backtesting protocol design:** completed and accepted; see `docs/backtesting_protocol.md`.
 - **Phase 3.3 — Historical availability ledger:** completed and accepted for next-stage planning; see `docs/availability_ledger_report.md` and `docs/temporal_availability_audit.md`.
+- **Phase 4.1 — Backtesting infrastructure:** completed and accepted; see `docs/backtesting_infrastructure_report.md`.
+- **Phase 4.2 — Persistence baseline and Ridge Regression:** implementation and evaluation completed; see `docs/phase_4_2_report.md`. Awaiting review before Phase 4.3.
 
-The next pending task is Phase 4.1, subject to explicit approval. This list records status; detailed findings remain in the linked reports.
+The next pending task is human review of Phase 4.2. Phase 4.3 remains blocked until that review and explicit approval. This list records status; detailed findings remain in the linked reports.
 
 ## Phase 0 — Project initialization (completed)
 
@@ -604,7 +606,7 @@ The base delay-adjusted pseudo-real-time sample has 285 shared structural origin
 
 Phase 4 is divided into three review gates. Do not begin a later subphase until the previous subphase's deliverables have been reviewed and accepted. The Phase 3.2 protocol remains the authoritative technical specification; the roadmap below sets implementation boundaries and acceptance criteria.
 
-### Phase 4.1 — Backtesting infrastructure (next pending; approval required)
+### Phase 4.1 — Backtesting infrastructure (completed and accepted)
 
 **Goal:** implement and validate temporal evaluation infrastructure without training forecasting models or calculating model performance.
 
@@ -633,35 +635,36 @@ Deliverables:
 - Automated tests for temporal availability, target maturity, quarter grouping and overlap purge.
 - A report documenting generated sample structure and validation results against Phase 3.2 and Phase 3.3.
 
-**Acceptance gate:** all temporal and sample-generation tests pass, and generated samples agree with the accepted protocol and ledger findings. Stop for review before model training. Phase 4.1 itself requires explicit approval before work begins.
+**Acceptance gate:** all temporal and sample-generation tests passed, and generated samples agreed with the accepted protocol and ledger findings. Phase 4.1 was reviewed and accepted before Phase 4.2 began. It produced no model predictions or performance metrics.
 
-### Phase 4.2 — Persistence baseline and Ridge Regression (conditional on Phase 4.1 review)
+### Phase 4.2 — Persistence baseline and Ridge Regression (implementation complete; review required)
 
-**Goal:** run the first approved predictive comparison only after Phase 4.1 infrastructure has been reviewed and accepted.
+**Goal:** evaluate whether HPI and GDP improve four-quarter paid-rent growth forecasts over historical rental dynamics, using the accepted delay-adjusted pseudo-real-time infrastructure.
 
 Models and experiments:
 
 - Persistence baseline using the latest eligible trailing four-quarter rent growth.
-- Ridge Regression.
-- Experiment A: historical rent dynamics only.
-- Experiment B: historical rent dynamics plus HPI and GDP.
+- Ridge A with `rent_growth_4q` only.
+- Ridge B with `rent_growth_4q`, `hpi_growth_4q` and `gdp_growth`.
+- No other predictors; use exact feature allowlists and training-only standardization.
 
 Requirements:
 
 1. Use the exact splits produced by Phase 4.1 and identical paired test observations for feature-set comparisons.
 2. Fit standardization on training data only.
-3. Tune Ridge alpha only inside the approved inner chronological validation using `{0.1, 1, 10}`. If that validation is unsupported by the available data, use the protocol's fallback alpha `1` and report it.
+3. Tune Ridge alpha separately per model and outer split inside inner expanding validation using `{0.1, 1, 10}`. Require 20 mature, purged inner training quarters and two eligible inner validation quarters; otherwise use alpha `1` and report fallback.
 4. Never use outer test data for tuning or model selection.
 5. Preserve +110-day primary and +45-day sensitivity comparisons.
-6. Report pooled and country-level MAE and RMSE; disclose target overlap, assumed availability and latest-revision leakage.
+6. Report pooled, country-level and macro-country MAE/RMSE; report paired +45/+110 results and the full +110 universe separately; disclose target overlap, assumed availability, latest-revision leakage and different policy training histories.
 7. Do not add other model families in this subphase.
 
 Deliverables:
 
-- Reproducible persistence and Ridge training/evaluation pipeline.
-- Evaluation outputs and an initial comparison report.
+- Reproducible persistence and Ridge training/evaluation implementation in `src/reii/forecasting.py`.
+- Local experimental outputs under `data/outputs/phase4_2/`.
+- Results and validation in `docs/phase_4_2_report.md`.
 
-**Acceptance gate:** review results and implementation before proceeding to Phase 4.3.
+**Acceptance gate:** implementation and evaluation are complete, but Phase 4.2 is not accepted. Review results and implementation before proceeding to Phase 4.3.
 
 ### Phase 4.3 — Robustness and exploratory model (conditional on Phase 4.2 review)
 
@@ -780,9 +783,9 @@ If data feasibility fails, do not fabricate a solution. Present the problem and 
 
 # 15. Current execution gate
 
-Phases 0 through 3.3 are complete; Phase 3.3 is accepted for next-stage planning. Phase 4.1, backtesting infrastructure, is the next pending task and requires explicit approval before implementation. Phase 4.2 depends on Phase 4.1 review and acceptance; Phase 4.3 depends on Phase 4.2 review and acceptance. Phase 5 remains conditional on review of Phase 4.3, Phase 6 remains a future conditional stage, and Phase 7 remains final validation and thesis documentation.
+Phases 0 through 3.3 and Phase 4.1 are complete; Phase 4.1 was accepted. Phase 4.2 implementation and evaluation are complete and awaiting human review; Phase 4.2 is not accepted. Phase 4.3 depends on explicit Phase 4.2 review and approval. Phase 5 remains conditional on review of Phase 4.3, Phase 6 remains a future conditional stage, and Phase 7 remains final validation and thesis documentation.
 
-Do not begin Phase 4.1 until it is explicitly approved. During Phase 4.1, implement and validate infrastructure only: do not train models or calculate model performance. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; all later results must disclose assumed availability, latest-revision leakage and the ECOICOP v2 historical-classification limitation.
+Do not begin Phase 4.3 until Phase 4.2 has been reviewed and explicitly approved. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; results must disclose assumed availability, latest-revision leakage, the ECOICOP v2 historical-classification limitation, overlapping targets and policy-specific training histories.
 
 ---
 
