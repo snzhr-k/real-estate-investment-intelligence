@@ -1,0 +1,217 @@
+# Verified official sources and candidate filters, assessed 2026-11-24.
+# Phase 1.1 — November 2026 Eurostat Regional Dataset Review
+# Housing observations and status flags were checked for AT, CZ, DE, HU, PL;
+# see docs/data_feasibility_report.md for exact coverage and methodology.
+# This is an investigation inventory, not executable ingestion configuration.
+# Coverage, publication lags, flags, boundary versions and vintages must be
+# checked again at extraction; no values or endpoints are assumed from labels.
+sources:
+  eurostat:
+    documentation: https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-introduction
+    datasets:
+      - id: prc_hicp_minr
+        name: Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - indices and rates of change, monthly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/prc_hicp_minr
+        role: national_actual_rent_and_inflation
+        filters:
+          frequency: M
+          unit: I25
+          rent_coicop18: CP0411
+          all_items_coicop18: TOTAL
+      - id: prc_hpi_q
+        name: House price index - quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/prc_hpi_q
+        role: national_house_prices
+        filters:
+          frequency: Q
+          unit: I25_Q
+          purchase: TOTAL
+      - id: namq_10_gdp
+        name: Gross domestic product (GDP) and main components - quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/namq_10_gdp
+        role: national_real_gdp_growth
+        filters:
+          frequency: Q
+          unit: CLV_PCH_SM
+          na_item: B1GQ
+          seasonal_adjustment: SCA
+      - id: une_rt_q
+        name: Unemployment by sex and age - quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/une_rt_q
+        role: national_unemployment
+        filters:
+          frequency: Q
+          unit: PC_ACT
+          age: Y15-74
+          sex: T
+          seasonal_adjustment: NSA
+      - id: lfsq_ergan
+        name: Employment rates by citizenship - quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/lfsq_ergan
+        role: national_employment
+        filters:
+          frequency: Q
+          unit: PC
+          age: Y20-64
+          sex: T
+          citizen: TOTAL
+      - id: lc_lci_r2_q
+        name: Labour cost index by NACE Rev. 2 activity - nominal value, quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/lc_lci_r2_q
+        role: national_wage_cost_proxy
+        filters:
+          frequency: Q
+          unit: I20
+          nace_r2: B-S
+          lcstruct: D11
+          seasonal_adjustment: CA
+      - id: sts_cobp_q
+        name: Building permits by type of building - quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/sts_cobp_q
+        role: national_building_permits
+        filters:
+          frequency: Q
+          unit: I21
+          indic_bt: BPRM_DW
+          cpa2_1: CPA_F41001_X_410014
+          seasonal_adjustment: NSA
+      - id: demo_gind
+        name: Population change - demographic balance and crude rates at national level
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/demo_gind
+        role: annual_population_and_adjusted_migration
+        filters:
+          frequency: A
+          population_indicator: GROWRT
+          migration_indicator: CNMIGRATRT
+      - id: prc_hpi_hsnq
+        name: House sales - number and index, quarterly data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/prc_hpi_hsnq
+        role: optional_national_house_sales
+        filters:
+          frequency: Q
+          unit: NR
+          purchase: TOTAL
+      - id: prc_hri_reg_m
+        name: Housing rental index by NUTS 3 region - monthly data
+        url: https://ec.europa.eu/eurostat/cache/metadata/en/prc_hri_esms.htm
+        role: regional_actual_rents_exploration
+        filters:
+          frequency: M
+          unit: I25
+      - id: prc_hri_cap_m
+        name: Housing rental index by capital city - monthly data
+        url: https://ec.europa.eu/eurostat/cache/metadata/en/prc_hri_esms.htm
+        role: capital_actual_rents_exploration
+        filters:
+          frequency: M
+          unit: I25
+          cities: HU001C
+      - id: prc_hri_dwe_m
+        name: Housing rental index by type of dwelling - monthly data
+        url: https://ec.europa.eu/eurostat/cache/metadata/en/prc_hri_esms.htm
+        role: national_dwelling_type_actual_rents_exploration
+        filters:
+          frequency: M
+          unit: I25
+          geo: HU
+          building: [FLAT, HOUSE]
+      - id: prc_hpi_reg_a
+        name: House price index by NUTS 3 region - annual data
+        url: https://ec.europa.eu/eurostat/cache/metadata/EN/prc_hpi_inx_esms.htm
+        role: regional_house_prices_exploration
+        filters:
+          frequency: A
+          unit: I25_A_AVG
+          purchase: TOTAL
+      - id: prc_hpi_reg_q
+        name: House price index by NUTS 3 region - quarterly data
+        url: https://ec.europa.eu/eurostat/cache/metadata/EN/prc_hpi_inx_esms.htm
+        role: regional_house_prices_exploration
+      - id: prc_hpi_cap_q
+        name: House price index by capital city - quarterly data
+        url: https://ec.europa.eu/eurostat/cache/metadata/EN/prc_hpi_inx_esms.htm
+        role: capital_house_prices_exploration
+        filters:
+          frequency: Q
+          unit: I25_Q
+          purchase: TOTAL
+      - id: prc_hpi_cap_a
+        name: House price index by capital city - annual data
+        url: https://ec.europa.eu/eurostat/cache/metadata/EN/prc_hpi_inx_esms.htm
+        role: capital_house_prices_exploration
+        filters:
+          frequency: A
+          unit: I25_A_AVG
+          purchase: TOTAL
+      - id: nama_10r_2gdp
+        name: Gross domestic product (GDP) at current market prices by NUTS 2 region
+        url: https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/map?lang=en
+        role: annual_regional_nominal_gdp_exploration
+      - id: lfst_r_lfe2emprt
+        name: Employment rates by NUTS 2 region
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/lfst_r_lfe2emprt
+        role: annual_regional_employment_exploration
+      - id: lfst_r_lfu3rt
+        name: Unemployment rates by educational attainment level and NUTS 2 region
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/lfst_r_lfu3rt
+        role: annual_regional_unemployment_exploration
+        filters:
+          frequency: A
+          unit: PC
+          age: Y15-74
+          sex: T
+          isced11: TOTAL
+      - id: nama_10r_2lp10
+        name: Compensation per employee and hours worked per employed person by NUTS 2 region and by industry
+        url: https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2lp10/default/table?lang=en
+        role: annual_regional_compensation_exploration
+        filters:
+          frequency: A
+          unit: NAC
+          nace_r2: TOTAL
+          na_item: D1_SAL_PER
+      - id: demo_r_gind3
+        name: Population change - demographic balance and crude rates at regional level (NUTS 3)
+        url: https://ec.europa.eu/eurostat/cache/metadata/EN/demo_r_gind3_esms.htm
+        role: annual_regional_population_change_exploration
+        filters:
+          frequency: A
+          indic_de: GROWRT
+      - id: prc_hicp_fpd
+        name: Harmonised index of consumer prices (HICP) - ECOICOP ver.2 - first released data
+        url: https://ec.europa.eu/eurostat/databrowser/product/page/prc_hicp_fpd
+        role: possible_vintage_investigation
+  oecd:
+    documentation: https://www.oecd.org/en/data/insights/data-explainers/2024/09/api.html
+    datasets:
+      - id: DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES
+        agency: OECD.ECO.MPD
+        version: '1.0'
+        name: Analytical house prices indicators
+        url: https://data-explorer.oecd.org/vis?df%5Bag%5D=OECD.ECO.MPD&df%5Bds%5D=dsDisseminateFinalDMZ&df%5Bid%5D=DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES&df%5Bvs%5D=1.0&dq=.A..&lc=en&pd=%2C&pg=0&snb=1&to%5BTIME_PERIOD%5D=false&vw=ov
+        role: national_comparison_not_independently_counted
+  ksh:
+    datasets:
+      - name: HCSO-ingatlan.com rent index
+        url: https://www.ksh.hu/s/en/experimental-statistics/publications/hcsoingatlancom-rent-index-january-2026/methodology
+        official_table: '3.3.3'
+        table_url: https://www.ksh.hu/evkonyvek/2024/teruleti-statisztikai-evkonyv-2024/pdf/terstat_2024_3_3.pdf
+        role: hungarian_asking_rent_exploration
+      - name: Dwelling stock, inhabitants density within dwellings, 1 January
+        official_table: '2.3.2'
+        url: https://www.ksh.hu/stadat_annual_2_3_tart
+        role: hungarian_historical_housing_stock
+  ecb:
+    documentation: https://data.ecb.europa.eu/help/api/data
+    datasets:
+      - id: FM
+        series_key: FM.D.U2.EUR.4F.KR.DFR.LEV
+        name: Deposit facility - date of changes (raw data) - Level, Euro area, Daily
+        url: https://data.ecb.europa.eu/data/datasets/FM/FM.D.U2.EUR.4F.KR.DFR.LEV
+        role: euro_area_policy_rate_not_domestic_mortgage_rate
+  mnb:
+    datasets:
+      - name: MNB House Price Index
+        url: https://statisztika.mnb.hu/timeseries/
+        methodology: https://www.mnb.hu/en/publications/studies-publications-statistics/occasional-papers/op-127-adam-banai-nikolett-vago-sandor-winkler-the-mnb-s-house-price-index-methodology
+        role: hungarian_house_prices_exploration
