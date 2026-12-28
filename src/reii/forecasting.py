@@ -74,6 +74,7 @@ def load_phase41_artifacts(
         "country",
         "period",
         "cutoff_at",
+        "cutoff_days",
         TARGET,
         "rent_growth_4q",
         "hpi_growth_4q",
@@ -99,9 +100,51 @@ def load_phase41_artifacts(
         raise ForecastingDataError("Phase 4.1 split assignments have an unexpected schema")
     if not set(assignments.cutoff_policy).issubset(POLICIES):
         raise ForecastingDataError("Phase 4.1 assignments contain an unknown cutoff policy")
+    if not set(KEY_COLUMNS).issubset(paired.columns):
+        raise ForecastingDataError("Paired test artifact lacks country-quarter keys")
     paired_keys = _key_set(paired)
     if len(paired_keys) != len(paired) or len(paired_keys) != 165:
         raise ForecastingDataError("Paired test artifact does not contain 165 unique origin keys")
+    # The frozen pilot has one extra +110 test quarter. Validate both sides
+    # before fitting, even when counts and per-model coverage look correct.
+    test = assignments.loc[assignments.partition.eq("test")]
+    if not test.origin_period.eq(test.test_period).fillna(False).all():
+        raise ForecastingDataError("Test assignments do not match their origin quarter")
+    if test.duplicated(["cutoff_policy", "country", "origin_period"]).any():
+        raise ForecastingDataError("Duplicate test assignment in frozen coverage")
+    test_keys = {
+        policy: _key_set(test.loc[test.cutoff_policy.eq(policy)], "origin_period")
+        for policy in POLICIES
+    }
+    if paired_keys != test_keys["plus45"] & test_keys["plus110"]:
+        raise ForecastingDataError("Paired test keys differ from the test assignment intersection")
+    for policy, expected_quarters in (("plus45", 33), ("plus110", 34)):
+        keys = test_keys[policy]
+        quarters = {period for _, period in keys}
+        if len(quarters) != expected_quarters or keys != {
+            (country, period) for country in ("AT", "CZ", "DE", "HU", "PL") for period in quarters
+        }:
+            raise ForecastingDataError(f"Unexpected frozen test coverage for {policy}")
+    if (
+        "paired_test_eligible" in paired
+        and not paired.paired_test_eligible.eq(True).fillna(False).all()
+    ):
+        raise ForecastingDataError("Paired test artifact includes an ineligible row")
+    index = pd.MultiIndex.from_frame(paired[list(KEY_COLUMNS)])
+    targets = [
+        frame.set_index(list(KEY_COLUMNS))[TARGET].reindex(index).to_numpy(dtype=float)
+        for frame in feature_frames.values()
+    ]
+    if not np.isfinite(targets).all() or not np.array_equal(targets[0], targets[1]):
+        raise ForecastingDataError(
+            "Paired actual targets must be finite and identical across policies"
+        )
+    for policy in POLICIES:
+        column = f"{TARGET}_{policy}"
+        if column in paired and not np.array_equal(
+            paired[column].to_numpy(dtype=float), targets[0]
+        ):
+            raise ForecastingDataError(f"Paired artifact target disagrees with {policy} actuals")
     return feature_frames, assignments, paired_keys, hashes
 
 
@@ -479,11 +522,11 @@ def run_evaluation(
             )
             if keys != _key_set(policy_predictions, "origin_quarter"):
                 raise ForecastingDataError(f"{model} test key coverage differs under {policy}")
-    pair_rows = prediction_frame[
-        prediction_frame.paired_test_membership & prediction_frame.cutoff_policy.eq("plus110")
-    ]
-    if pair_rows[pair_rows.model.eq(PERSISTENCE)].shape[0] != 165:
-        raise ForecastingDataError("Primary paired +110 comparison does not contain 165 rows")
+            paired_predictions = policy_predictions.loc[
+                policy_predictions.model.eq(model) & policy_predictions.paired_test_membership
+            ]
+            if _key_set(paired_predictions, "origin_quarter") != paired_keys:
+                raise ForecastingDataError(f"{model} paired test keys differ under {policy}")
     full_rows = prediction_frame[
         prediction_frame.cutoff_policy.eq("plus110") & prediction_frame.model.eq(PERSISTENCE)
     ]
@@ -539,8 +582,15 @@ def run_evaluation(
             "tie_break": "prefer alpha 1.0, then smaller alpha",
         },
         "cutoffs_days": POLICIES,
-        "primary_comparison": {"scope": "paired_cutoff", "rows_per_policy": 165, "quarters": 33},
-        "full_plus110": {"eligible_test_rows": 170, "paired_test_rows": 165},
+        "primary_comparison": {
+            "scope": "paired_cutoff",
+            "rows_per_policy": len(paired_keys),
+            "quarters": len({period for _, period in paired_keys}),
+        },
+        "full_plus110": {
+            "eligible_test_rows": len(full_rows),
+            "paired_test_rows": len(paired_keys),
+        },
         "phase41_input_sha256": input_hashes,
         "phase41_source_provenance": phase41_report.get("input_metadata", {}),
         "scikit_learn_version": sklearn.__version__,

@@ -126,6 +126,26 @@ Inputs are read from `data/outputs/phase4_1/`. Outputs are written locally under
 
 ## 8. Validation
 
-The full project test suite passes: **68 passed**. The added forecasting tests cover persistence, explicit feature allowlists, training-only scaling, inner chronological/maturity/purge rules, alpha fallback and tie-breaking, outer-target isolation, identical evaluation keys, unique predictions, independent MAE/RMSE and macro-metric calculations, repeated-run determinism, and unchanged Phase 4.1 input hashes through a full run. The generated full evaluation has 1,005 prediction rows (three configurations across 165 +45 and 170 +110 test rows), including 165 paired observations per policy and five additional +110 observations.
+The full project suite passed **74 tests** after the pairing correction. The forecasting tests cover persistence, explicit feature allowlists, training-only scaling, inner chronological/maturity/purge rules, alpha fallback and tie-breaking, outer-target isolation, identical evaluation keys, unique predictions, independent MAE/RMSE and macro-metric calculations, repeated-run determinism, and unchanged Phase 4.1 input hashes through a full run. The generated full evaluation has 1,005 prediction rows (three configurations across 165 +45 and 170 +110 test rows), including 165 paired observations per policy and five additional +110 observations.
 
 Ruff lint and formatting checks pass for the changed Python files. Repository-wide Ruff still flags an existing unused assignment in `src/reii/data/availability.py`; repository-wide formatting also flags that file and a fenced example in `docs/temporal_availability_audit.md`. These unrelated files were not changed. `git diff --check` passes. Phase 4.1 artifact SHA-256 values match those recorded in `data/outputs/phase4_2/experiment_config.json` and remained unchanged during the automated full-run test.
+
+## 9. Paired coverage review correction
+
+The original loader checked the size of the paired sample. A +110-only key could replace a shared key without changing that count. The supplied patch passed `git apply --check` and applied cleanly. Before fitting, the loader now checks the exact intersection of the two test assignments, each policy's five-country quarterly coverage, agreement between origin and test quarters, and finite, identical targets aligned by country and quarter. It also rejects duplicate test assignments and checks any eligibility flag and target copies in the paired artifact. Six regression cases cover these failure modes, including a key substitution that preserves the row count.
+
+For each model and cutoff, the evaluator checks the keys explicitly marked as paired. The configuration reports counts calculated from validated keys and full +110 predictions. Independent checks on the real assignments confirmed **165 identical paired keys across 33 quarters** for both policies, with zero actual-target mismatches. Full +110 has **170 test keys across 34 quarters**. Its five additional test rows come from 2017-Q1. The five additional structural origins come from 2011-Q1. Training counts matched the assignments in all 67 policy splits, including 100 rows over 20 quarters at +45 and 105 over 21 at +110 in 2017-Q2.
+
+### Comparison with the preserved Phase 4.2 outputs
+
+The corrected run and a control using the original `forecasting.py` from commit `36fab87` used separate temporary directories and the same Phase 4.1 artifacts. SHA-256 checks confirmed that all nine Phase 4.1 files and all five original Phase 4.2 files remained unchanged.
+
+| Comparison with the original saved run | Result |
+|---|---|
+| 1,005 predictions | 45 Ridge B predictions differed by at most 1.78 × 10⁻¹⁵ log-growth percentage points. Persistence and Ridge A matched exactly. |
+| 63 metric rows | Four MAEs and three RMSEs differed by at most 4.45 × 10⁻¹⁶ and 8.89 × 10⁻¹⁶ points respectively. Both paired pooled comparisons matched exactly. |
+| 134 Ridge selections | All selected alphas and fallback flags matched. Pooled inner candidate MAEs differed in 12 records by at most 8.89 × 10⁻¹⁶ points. |
+| 1,682 inner validation records | All split keys and counts matched. Of the candidate MAEs, 422 values in 349 records differed by at most 8.89 × 10⁻¹⁶ points. |
+| Coverage and configuration | All training counts, test keys, paired membership, actual targets and the configuration matched exactly. |
+
+**The corrected and unpatched control runs produced byte-identical copies of all five outputs.** The control reproduced the small differences from the original saved run. They are consistent with floating-point rounding in Ridge B. The precise source of that variation between runs is unresolved. The largest change in a derived percentage improvement was below 2 × 10⁻¹⁴ percentage points. No reported score, alpha choice or conclusion changed at the displayed precision. Phase 4.2 remains pending human review.

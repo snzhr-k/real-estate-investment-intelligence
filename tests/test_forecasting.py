@@ -18,6 +18,7 @@ from reii.forecasting import (
     PERSISTENCE,
     RIDGE_RENT_HPI_GDP,
     RIDGE_RENT_ONLY,
+    ForecastingDataError,
     calculate_metrics,
     load_phase41_artifacts,
     make_inner_splits,
@@ -312,3 +313,90 @@ def test_full_evaluation_preserves_phase41_input_artifacts(tmp_path: Path) -> No
     ].iloc[0]
     assert stored.mae == pytest.approx(np.mean(np.abs(primary_error)))
     assert stored.rmse == pytest.approx(np.sqrt(np.mean(primary_error**2)))
+
+
+def _write_test_coverage_fixture(directory: Path) -> None:
+    """Minimal frozen-size test partitions for loader checks, without local data."""
+    frame = _synthetic_frame(34)
+    paired = frame.loc[frame.period.ne("2010-Q1"), ["country", "period"]]
+    paired.to_parquet(directory / "paired_test_sample.parquet", index=False)
+    assignments = []
+    for policy, days in (("plus45", 45), ("plus110", 110)):
+        features = frame.assign(
+            cutoff_days=days,
+            cutoff_at=frame.period.map(lambda q, days=days: cutoff_timestamp(q, days).isoformat()),
+        )
+        features.to_parquet(directory / f"features_{policy}.parquet", index=False)
+        keys = paired if days == 45 else frame[["country", "period"]]
+        assignments.append(
+            keys.rename(columns={"period": "origin_period"}).assign(
+                cutoff_policy=policy, test_period=keys.period, partition="test"
+            )
+        )
+    pd.concat(assignments).to_parquet(directory / "split_assignments.parquet", index=False)
+    (directory / "backtesting_infrastructure_report.json").write_text("{}", encoding="utf-8")
+
+
+def test_paired_loader_rejects_replaced_key_with_same_count(tmp_path: Path) -> None:
+    _write_test_coverage_fixture(tmp_path)
+    assert len(load_phase41_artifacts(tmp_path)[2]) == 165
+    path = tmp_path / "paired_test_sample.parquet"
+    paired = pd.read_parquet(path)
+    paired.loc[0, "period"] = "2010-Q1"  # Valid only for +110
+    paired.to_parquet(path, index=False)
+    with pytest.raises(ForecastingDataError, match="intersection"):
+        load_phase41_artifacts(tmp_path)
+
+
+def test_paired_loader_rejects_one_sided_target_change(tmp_path: Path) -> None:
+    _write_test_coverage_fixture(tmp_path)
+    path = tmp_path / "features_plus45.parquet"
+    frame = pd.read_parquet(path)
+    frame.loc[5, "target_rent_growth_4q"] += 1
+    frame.to_parquet(path, index=False)
+    with pytest.raises(ForecastingDataError, match="actual targets"):
+        load_phase41_artifacts(tmp_path)
+
+
+def test_paired_loader_rejects_extra_plus45_test_row(tmp_path: Path) -> None:
+    _write_test_coverage_fixture(tmp_path)
+    path = tmp_path / "split_assignments.parquet"
+    rows = pd.read_parquet(path)
+    extra = rows.iloc[[0]].assign(origin_period="2009-Q4", test_period="2009-Q4")
+    pd.concat([rows, extra]).to_parquet(path, index=False)
+    with pytest.raises(ForecastingDataError, match="coverage for plus45"):
+        load_phase41_artifacts(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("duplicate", "Duplicate test assignment"),
+        ("eligibility", "ineligible row"),
+        ("target", "artifact target disagrees"),
+    ],
+)
+def test_invalid_pairing_stops_before_outer_fit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, defect: str, message: str
+) -> None:
+    _write_test_coverage_fixture(tmp_path)
+    if defect == "duplicate":
+        path = tmp_path / "split_assignments.parquet"
+        rows = pd.read_parquet(path)
+        pd.concat([rows, rows.tail(1)]).to_parquet(path, index=False)
+    else:
+        path = tmp_path / "paired_test_sample.parquet"
+        paired = pd.read_parquet(path)
+        if defect == "eligibility":
+            paired["paired_test_eligible"] = True
+            paired.loc[0, "paired_test_eligible"] = False
+        else:
+            paired["target_rent_growth_4q_plus110"] = 999.0
+        paired.to_parquet(path, index=False)
+
+    def unexpected_fit(*args: object) -> None:
+        pytest.fail("Invalid pairing reached outer evaluation")
+
+    monkeypatch.setattr("reii.forecasting.predict_outer_split", unexpected_fit)
+    with pytest.raises(ForecastingDataError, match=message):
+        run_evaluation(tmp_path, tmp_path / "results")
