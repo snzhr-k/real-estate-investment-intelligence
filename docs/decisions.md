@@ -70,9 +70,16 @@
 - **Accept the generated delay-adjusted pseudo-real-time samples and assignments.** Phase 4.1 retains the fixed target, countries, source selectors, feature timing, label maturity and strict overlap purge. Its review corrections preserve 285 shared structural origins, 165 paired test rows over 33 quarters, and 290 full +110 structural origins with five additional rows. The five +110-only structural origins are not automatically the same concept as five additional eligible +110 test rows.
 - **Preserve policy-specific training histories.** The first paired test quarter has 20 training quarters/100 rows under +45 and 21/105 under +110. Paired outer test rows do not imply identical training samples. The accepted report is `docs/backtesting_infrastructure_report.md`.
 
-## Phase 4.2 — Persistence and Ridge implementation
+## Phase 4.2 — Persistence and Ridge implementation (accepted)
 
 - **Limit the comparison to three configurations.** Persistence predicts `rent_growth_4q`; Ridge A uses only `rent_growth_4q`; Ridge B uses that feature plus `hpi_growth_4q` and `gdp_growth`. Ridge uses an intercept and a `StandardScaler` fitted only on its training rows. No other predictor or model family is added.
 - **Tune alpha within each outer training history.** Ridge A and B independently select from `{0.1, 1.0, 10.0}` using inner expanding quarter-grouped validation and pooled MAE. Inner training requires 20 mature, purged quarters and selection requires two eligible validation quarters; otherwise use alpha 1.0. Ties within `1e-12` prefer alpha 1.0, then the smaller alpha.
 - **Keep comparisons paired and report coverage separately.** The primary +110 comparison and +45 sensitivity each score the same 165 paired country-quarter rows over 33 quarters. The complete +110 evaluation is separately reported on 170 eligible rows. Report pooled, country-specific and macro-country MAE/RMSE, target overlap, revision leakage, assumed timing and the cutoff-specific training histories.
-- **Record implementation result without accepting Phase 4.2.** The evaluation artifacts and report are under `data/outputs/phase4_2/` and `docs/phase_4_2_report.md`. Results are delay-adjusted pseudo-real-time predictive comparisons and do not support causal claims. Phase 4.3 remains gated on separate human review and approval.
+- **Phase 4.2 accepted after pairing review.** Preserve the frozen loader, eligible keys, training histories, forecasts and metrics. See the [accepted report](phase_4_2_report.md).
+
+## Phase 4.3A — Robustness and forecast errors
+
+- Rebuild timing and split eligibility for each policy. Isolate strict next-day HICP at +45 monthly delay, retaining inclusive macro dates. Compare available runs on common keys from the paired baseline. Keep full coverage separate.
+- Compare scoring existing forecasts on clean keys with removing flagged rows before splitting, tuning and refitting. Use country omissions for scoring only.
+- Use chronological thirds of the 33 paired origin quarters, trailing four-quarter errors and paired moving-block summaries. Resample all countries and models together in four-quarter blocks with eight-quarter sensitivity. Treat intervals as descriptive.
+- Phase 4.3A awaits review. Phase 4.3B reserves the exploratory tree comparison for separate approval. Phase 5 remains gated.

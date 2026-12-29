@@ -2,7 +2,7 @@
 ## European Real Estate Market Intelligence & Investment Decision Support
 
 **Document type:** Technical specification and implementation roadmap  
-**Project stage:** Phase 4.2 implementation and evaluation complete; awaiting review
+**Project stage:** Phase 4.2 accepted. Phase 4.3A robustness and forecast error analysis under review
 **Primary user:** Investment analyst  
 **Development approach:** Incremental, data-first, modular monolith
 
@@ -72,7 +72,7 @@ The system will eventually contain five functional modules.
 |---|---|---|
 | Data Integration | Collect, validate and combine statistical data | Current foundation and Phase 3.3 availability ledger completed |
 | Market Intelligence | Analyze compatible national or regional market conditions | Long-term |
-| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Phase 4.1 accepted; Phase 4.2 complete and awaiting review |
+| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Phase 4.2 accepted. Phase 4.3A under review |
 | Risk & Scenario Analysis | Evaluate market instability and alternative scenarios | Future, conditional |
 | Investment Decision Support | Compare markets and provide transparent analytical indicators | Long-term |
 
@@ -347,7 +347,7 @@ Implement them in this order:
 |---|---|
 | Rent-growth persistence baseline | Predict the target using the latest eligible trailing four-quarter rent growth |
 | Ridge Regression | Regularized linear baseline using the approved candidate predictors |
-| One fixed shallow Random Forest | Exploratory nonlinear comparison in Phase 4.3 only |
+| One fixed shallow Random Forest | Exploratory nonlinear comparison in Phase 4.3B only |
 
 Do not add Gradient Boosting, deep learning, ensembles or broad hyperparameter searches to the initial experiment.
 
@@ -538,9 +538,10 @@ Not every directory needs to contain code immediately. Create modules only when 
 - **Phase 3.2 — Backtesting protocol design:** completed and accepted; see `docs/backtesting_protocol.md`.
 - **Phase 3.3 — Historical availability ledger:** completed and accepted for next-stage planning; see `docs/availability_ledger_report.md` and `docs/temporal_availability_audit.md`.
 - **Phase 4.1 — Backtesting infrastructure:** completed and accepted; see `docs/backtesting_infrastructure_report.md`.
-- **Phase 4.2 — Persistence baseline and Ridge Regression:** implementation and evaluation completed; see `docs/phase_4_2_report.md`. Awaiting review before Phase 4.3.
+- **Phase 4.2 — Persistence baseline and Ridge Regression:** completed and accepted after the pairing correction. See `docs/phase_4_2_report.md`.
+- **Phase 4.3A — Robustness and forecast errors:** see `docs/phase_4_3a_report.md` for review.
 
-The next pending task is human review of Phase 4.2. Phase 4.3 remains blocked until that review and explicit approval. This list records status; detailed findings remain in the linked reports.
+Phase 4.3B requires separate review and explicit approval after Phase 4.3A. This list records status; detailed findings remain in the linked reports.
 
 ## Phase 0 — Project initialization (completed)
 
@@ -604,7 +605,7 @@ The base delay-adjusted pseudo-real-time sample has 285 shared structural origin
 
 ## Phase 4 — Forecasting experiment (controlled, conditional)
 
-Phase 4 is divided into three review gates. Do not begin a later subphase until the previous subphase's deliverables have been reviewed and accepted. The Phase 3.2 protocol remains the authoritative technical specification; the roadmap below sets implementation boundaries and acceptance criteria.
+Phase 4 has four review gates. Do not begin a later subphase until the previous subphase's deliverables have been reviewed and accepted. The Phase 3.2 protocol remains the authoritative technical specification; the roadmap below sets implementation boundaries and acceptance criteria.
 
 ### Phase 4.1 — Backtesting infrastructure (completed and accepted)
 
@@ -637,7 +638,7 @@ Deliverables:
 
 **Acceptance gate:** all temporal and sample-generation tests passed, and generated samples agreed with the accepted protocol and ledger findings. Phase 4.1 was reviewed and accepted before Phase 4.2 began. It produced no model predictions or performance metrics.
 
-### Phase 4.2 — Persistence baseline and Ridge Regression (implementation complete; review required)
+### Phase 4.2 — Persistence baseline and Ridge Regression (completed and accepted)
 
 **Goal:** evaluate whether HPI and GDP improve four-quarter paid-rent growth forecasts over historical rental dynamics, using the accepted delay-adjusted pseudo-real-time infrastructure.
 
@@ -664,28 +665,17 @@ Deliverables:
 - Local experimental outputs under `data/outputs/phase4_2/`.
 - Results and validation in `docs/phase_4_2_report.md`.
 
-**Acceptance gate:** implementation and evaluation are complete, but Phase 4.2 is not accepted. Review results and implementation before proceeding to Phase 4.3.
+**Acceptance gate:** passed after review of the paired coverage correction.
 
-### Phase 4.3 — Robustness and exploratory model (conditional on Phase 4.2 review)
+### Phase 4.3A — Robustness and forecast error analysis (review required)
 
-**Goal:** evaluate robustness of the initial results and, only if justified by sample support and implementation quality, conduct one limited nonlinear comparison.
+Reproduce the accepted persistence and Ridge experiment. Rebuild availability, maturity and assignments for each timing assumption. Compare forecasts on common keys and record all coverage losses. Separate clean scoring from clean retraining. Analyze errors by country and time, including score-only country exclusions, large errors and dependence across overlapping quarters.
 
-Tasks:
+Deliver the reproducible analysis, tests, figures, notebook, local artifacts under `data/outputs/phase4_3a/` and [report](docs/phase_4_3a_report.md). Review requires numerical agreement with the accepted baseline, unchanged inputs and prior outputs, and documented uncertainty and limitations.
 
-1. Compare +45 and +110 results on identical paired origins; report the +110 full structural universe separately.
-2. Evaluate provisional-flag exclusion sensitivity.
-3. Evaluate the approved HICP 30/45-day and HPI/GDP 110/120-day delay sensitivities, including the strict next-day interpretation when a monthly availability date falls on the +45 cutoff.
-4. Report country-specific and chronological-period results.
-5. Analyze forecast errors and dependence caused by overlapping four-quarter targets; use quarter-block summaries rather than naïve independent-row standard errors.
-6. Optionally implement one fixed shallow Random Forest (`max_depth=2`, `min_samples_leaf=5`, fixed seed), exploratory only and without broad hyperparameter tuning. It must not replace persistence or Ridge.
+### Phase 4.3B — Exploratory model (pending separate approval)
 
-Deliverables:
-
-- Robustness report.
-- Country and temporal error analysis.
-- Optional shallow Random Forest comparison, only if justified.
-
-**Acceptance gate:** review the full experiment before Phase 5 risk and scenario analysis.
+Only after separate authorization, consider one fixed shallow Random Forest (`max_depth=2`, `min_samples_leaf=5`, fixed seed) on the approved comparison. Assess sample support and report it separately. Review the full experiment before any Phase 5 work.
 
 ## Phase 5 — Risk and scenario modules (future, conditional)
 
@@ -783,9 +773,7 @@ If data feasibility fails, do not fabricate a solution. Present the problem and 
 
 # 15. Current execution gate
 
-Phases 0 through 3.3 and Phase 4.1 are complete; Phase 4.1 was accepted. Phase 4.2 implementation and evaluation are complete and awaiting human review; Phase 4.2 is not accepted. Phase 4.3 depends on explicit Phase 4.2 review and approval. Phase 5 remains conditional on review of Phase 4.3, Phase 6 remains a future conditional stage, and Phase 7 remains final validation and thesis documentation.
-
-Do not begin Phase 4.3 until Phase 4.2 has been reviewed and explicitly approved. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; results must disclose assumed availability, latest-revision leakage, the ECOICOP v2 historical-classification limitation, overlapping targets and policy-specific training histories.
+Phase 4.2 is accepted. Phase 4.3A is the current review gate. Phase 4.3B and Phase 5 each require separate approval. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; results must disclose assumed availability, latest-revision leakage, the ECOICOP v2 historical-classification limitation, overlapping targets and policy-specific training histories.
 
 ---
 
