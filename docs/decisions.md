@@ -77,9 +77,16 @@
 - **Keep comparisons paired and report coverage separately.** The primary +110 comparison and +45 sensitivity each score the same 165 paired country-quarter rows over 33 quarters. The complete +110 evaluation is separately reported on 170 eligible rows. Report pooled, country-specific and macro-country MAE/RMSE, target overlap, revision leakage, assumed timing and the cutoff-specific training histories.
 - **Phase 4.2 accepted after pairing review.** Preserve the frozen loader, eligible keys, training histories, forecasts and metrics. See the [accepted report](phase_4_2_report.md).
 
-## Phase 4.3A — Robustness and forecast errors
+## Phase 4.3A — Robustness and forecast errors (accepted)
 
 - Rebuild timing and split eligibility for each policy. Isolate strict next-day HICP at +45 monthly delay, retaining inclusive macro dates. Compare available runs on common keys from the paired baseline. Keep full coverage separate.
 - Compare scoring existing forecasts on clean keys with removing flagged rows before splitting, tuning and refitting. Use country omissions for scoring only.
 - Use chronological thirds of the 33 paired origin quarters, trailing four-quarter errors and paired moving-block summaries. Resample all countries and models together in four-quarter blocks with eight-quarter sensitivity. Treat intervals as descriptive.
-- Phase 4.3A awaits review. Phase 4.3B reserves the exploratory tree comparison for separate approval. Phase 5 remains gated.
+- Phase 4.3A passed independent review. Preserve its scenario assignments, comparison samples and outputs.
+
+## Phase 4.3B — Exploratory nonlinear comparison
+
+- Freeze one scikit-learn RandomForestRegressor before fitting. Use 300 trees, depth 2, minimum leaf 5, minimum split 10, max_features 1.0, bootstrap enabled, squared_error, random_state 43 and n_jobs 1. No search or adjustment based on outer outcomes.
+- Fit anew on each eligible Ridge B assignment with only its three predictors. Compare against frozen predictions on the same keys. Retain the Phase 4.3A timing, flag, thirds, omission and moving-block checks.
+- Define unusually high growth descriptively as the top decile of paired actuals. Assess sensitivity by removing the five largest paired errors ranked by the larger absolute miss for each comparison. Neither diagnostic alters fitting or the primary scores.
+- Phase 4.3B requires human review. Phase 5 remains gated.

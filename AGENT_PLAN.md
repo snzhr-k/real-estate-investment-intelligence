@@ -2,7 +2,7 @@
 ## European Real Estate Market Intelligence & Investment Decision Support
 
 **Document type:** Technical specification and implementation roadmap  
-**Project stage:** Phase 4.2 accepted. Phase 4.3A robustness and forecast error analysis under review
+**Project stage:** Phase 4.3A accepted. Phase 4.3B exploratory comparison for review
 **Primary user:** Investment analyst  
 **Development approach:** Incremental, data-first, modular monolith
 
@@ -72,7 +72,7 @@ The system will eventually contain five functional modules.
 |---|---|---|
 | Data Integration | Collect, validate and combine statistical data | Current foundation and Phase 3.3 availability ledger completed |
 | Market Intelligence | Analyze compatible national or regional market conditions | Long-term |
-| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Phase 4.2 accepted. Phase 4.3A under review |
+| Forecasting Engine | Evaluate four-quarter national rent-growth predictions | Phase 4.3A accepted. Phase 4.3B for review |
 | Risk & Scenario Analysis | Evaluate market instability and alternative scenarios | Future, conditional |
 | Investment Decision Support | Compare markets and provide transparent analytical indicators | Long-term |
 
@@ -539,9 +539,10 @@ Not every directory needs to contain code immediately. Create modules only when 
 - **Phase 3.3 — Historical availability ledger:** completed and accepted for next-stage planning; see `docs/availability_ledger_report.md` and `docs/temporal_availability_audit.md`.
 - **Phase 4.1 — Backtesting infrastructure:** completed and accepted; see `docs/backtesting_infrastructure_report.md`.
 - **Phase 4.2 — Persistence baseline and Ridge Regression:** completed and accepted after the pairing correction. See `docs/phase_4_2_report.md`.
-- **Phase 4.3A — Robustness and forecast errors:** see `docs/phase_4_3a_report.md` for review.
+- **Phase 4.3A — Robustness and forecast errors:** completed and accepted after independent review. See `docs/phase_4_3a_report.md`.
+- **Phase 4.3B — Exploratory nonlinear comparison:** see `docs/phase_4_3b_report.md` for review.
 
-Phase 4.3B requires separate review and explicit approval after Phase 4.3A. This list records status; detailed findings remain in the linked reports.
+Phase 5 requires separate approval after review of Phase 4.3B. This list records status; detailed findings remain in the linked reports.
 
 ## Phase 0 — Project initialization (completed)
 
@@ -667,15 +668,15 @@ Deliverables:
 
 **Acceptance gate:** passed after review of the paired coverage correction.
 
-### Phase 4.3A — Robustness and forecast error analysis (review required)
+### Phase 4.3A — Robustness and forecast error analysis (completed and accepted)
 
 Reproduce the accepted persistence and Ridge experiment. Rebuild availability, maturity and assignments for each timing assumption. Compare forecasts on common keys and record all coverage losses. Separate clean scoring from clean retraining. Analyze errors by country and time, including score-only country exclusions, large errors and dependence across overlapping quarters.
 
 Deliver the reproducible analysis, tests, figures, notebook, local artifacts under `data/outputs/phase4_3a/` and [report](docs/phase_4_3a_report.md). Review requires numerical agreement with the accepted baseline, unchanged inputs and prior outputs, and documented uncertainty and limitations.
 
-### Phase 4.3B — Exploratory model (pending separate approval)
+### Phase 4.3B — Exploratory nonlinear comparison (review required)
 
-Only after separate authorization, consider one fixed shallow Random Forest (`max_depth=2`, `min_samples_leaf=5`, fixed seed) on the approved comparison. Assess sample support and report it separately. Review the full experiment before any Phase 5 work.
+Fit the single predeclared shallow Random Forest using Ridge B’s three predictors and exact assignments. Compare all four models on paired keys, assess timing, flags, country and time sensitivity, and report training support and dependence-aware diagnostics. See the [report](docs/phase_4_3b_report.md). Review the full experiment before any Phase 5 work.
 
 ## Phase 5 — Risk and scenario modules (future, conditional)
 
@@ -773,7 +774,7 @@ If data feasibility fails, do not fabricate a solution. Present the problem and 
 
 # 15. Current execution gate
 
-Phase 4.2 is accepted. Phase 4.3A is the current review gate. Phase 4.3B and Phase 5 each require separate approval. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; results must disclose assumed availability, latest-revision leakage, the ECOICOP v2 historical-classification limitation, overlapping targets and policy-specific training histories.
+Phase 4.3A is accepted. Phase 4.3B is the current review gate. Phase 5 requires separate approval. Preserve the five-country national scope, quarterly rent aggregation, approved four-quarter target and Phase 2 selectors. Do not claim genuine real-time or first-release backtesting; results must disclose assumed availability, latest-revision leakage, the ECOICOP v2 historical-classification limitation, overlapping targets and policy-specific training histories.
 
 ---
 

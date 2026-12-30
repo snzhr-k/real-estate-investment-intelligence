@@ -305,18 +305,25 @@ def scores(rows: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     return stats
 
 
-def paired_losses(rows: pd.DataFrame) -> pd.DataFrame:
+def paired_losses(rows: pd.DataFrame, models: tuple[str, ...] = fc.MODEL_NAMES) -> pd.DataFrame:
     if rows.empty:
         raise ValueError("No paired errors")
     wide = rows.pivot(index=[Q, "country"], columns="model", values="forecast_error").sort_index()
-    if set(wide.columns) != set(fc.MODEL_NAMES) or not np.isfinite(wide.to_numpy()).all():
+    if set(wide.columns) != set(models) or not np.isfinite(wide.to_numpy()).all():
         raise ValueError("Model errors must be paired")
     return wide
 
 
-def block_differences(rows: pd.DataFrame, length: int, draws: int = DRAWS) -> pd.DataFrame:
+def block_differences(
+    rows: pd.DataFrame,
+    length: int,
+    draws: int = DRAWS,
+    *,
+    candidate: str = B,
+    references: tuple[str, ...] = (P, A),
+) -> pd.DataFrame:
     """Sample consecutive quarter blocks jointly across countries and models."""
-    wide = paired_losses(rows)
+    wide = paired_losses(rows, (*references, candidate))
     quarters = pd.PeriodIndex(wide.index.unique(Q), freq="Q")
     n = len(quarters)
     if not 1 <= length <= n or not (np.diff(quarters.asi8) == 1).all():
@@ -332,8 +339,8 @@ def block_differences(rows: pd.DataFrame, length: int, draws: int = DRAWS) -> pd
         samples = pd.DataFrame(
             np.sqrt(means) if metric == "rmse" else means, columns=totals.columns
         )
-        for ref in (P, A):
-            lo, hi = np.quantile(samples[ref] - samples[B], [0.025, 0.975])
+        for ref in references:
+            lo, hi = np.quantile(samples[ref] - samples[candidate], [0.025, 0.975])
             records.append(
                 {
                     "block_quarters": length,
@@ -346,22 +353,24 @@ def block_differences(rows: pd.DataFrame, length: int, draws: int = DRAWS) -> pd
     return pd.DataFrame(records)
 
 
-def contributions(rows: pd.DataFrame) -> pd.DataFrame:
-    """Additive decomposition of pooled RMSE(reference) minus RMSE(B)."""
-    wide = paired_losses(rows)
+def contributions(
+    rows: pd.DataFrame, *, candidate: str = B, references: tuple[str, ...] = (A, P)
+) -> pd.DataFrame:
+    """Additive decomposition of pooled RMSE(reference) minus RMSE(candidate)."""
+    wide = paired_losses(rows, (*references, candidate))
     rms = (wide**2).mean() ** 0.5
     output = []
-    for ref in (A, P):
-        denom = len(wide) * (rms[ref] + rms[B])
-        diff = wide[ref] ** 2 - wide[B] ** 2
+    for ref in references:
+        denom = len(wide) * (rms[ref] + rms[candidate])
+        diff = wide[ref] ** 2 - wide[candidate] ** 2
         output.append(
             pd.DataFrame(
                 {
                     "reference": ref,
                     "reference_error": wide[ref],
-                    "ridge_b_error": wide[B],
+                    ("ridge_b_error" if candidate == B else "candidate_error"): wide[candidate],
                     "rmse_gain": diff / denom if denom else diff,
-                    "largest_abs_error": wide[[ref, B]].abs().max(axis=1),
+                    "largest_abs_error": wide[[ref, candidate]].abs().max(axis=1),
                 }
             ).reset_index()
         )
